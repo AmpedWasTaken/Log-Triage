@@ -1,0 +1,7 @@
+/logtriage
+/logtriage.exe
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.zip
