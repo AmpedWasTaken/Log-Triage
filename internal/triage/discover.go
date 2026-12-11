@@ -119,7 +119,7 @@ func discoverJournal(ctx context.Context) LocalSource {
 	}
 	timeout, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	boots, err := exec.CommandContext(timeout, utility, "--system", "--no-pager", "--list-boots", "--no-legend").Output()
+	boots, err := exec.CommandContext(timeout, utility, "--system", "--no-pager", "--list-boots").Output()
 	switch {
 	case err != nil:
 		message := err.Error()
