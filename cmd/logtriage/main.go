@@ -20,6 +20,8 @@ const usage = `Log Triage — local incident timelines
 
 Usage:
   logtriage init [--case case.db]
+  logtriage discover [--log-dir DIR]
+  logtriage collect [--case case.db] [--since 48h] [--log-dir DIR]
   logtriage import [--case case.db] [--format auto|jsonl|syslog|apache|text] FILE
   logtriage sources [--case case.db]
   logtriage timeline [--case case.db] [--host HOST] [--ip IP] [--tag TAG]
@@ -46,6 +48,7 @@ func run(args []string, out, stderr io.Writer) error {
 	}
 	commands := map[string]command{
 		"init": initialize, "import": importLogs, "sources": sources, "timeline": timeline,
+		"discover": discover, "collect": collect,
 		"show": showEvent, "annotate": annotate, "export": exportBundle,
 	}
 	execute, found := commands[args[0]]

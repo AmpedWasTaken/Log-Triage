@@ -43,7 +43,23 @@ Imports read a single local file at a time and support plain text and gzip. Use 
 - The SQLite case stores the original line payload and the SHA-256 of each input file. Reimporting the same file with the same options leaves existing IDs and annotations in place.
 - An export contains `timeline.html`, `events.jsonl` and `sources.json`. By default it includes only selected events. Optional context adds nearby records from the same host, labels them separately and leaves the selection intact.
 - The reported source times are the first and last timed records observed. Inspect original logs for gaps within that range. Exports contain original log text and notes, which can include sensitive information.
-- This version runs offline. It supports manual imports, CLI review and export. The TUI, native EVTX parsing, live collection and Sigma/YARA matching are future integrations.
+- Cases stay local. The TUI, direct import of EVTX files and Sigma/YARA matching are future integrations.
+
+## Find logs on the machine
+
+```sh
+./logtriage discover
+./logtriage collect --case incident.db --since 48h
+./logtriage timeline --case incident.db
+```
+
+`discover` lists sources without importing any records. `collect` creates the case when it does not exist and reports the result for each source, including access errors. Both commands accept `--json`.
+
+- **Linux:** discovers common system, authentication and service logs under `/var/log`, including Apache, Nginx and rotated gzip files. It also reads the systemd system journal when `journalctl` is present.
+- **Windows:** discovers supported Event Log channels registered on the machine, including Security, System, Application, PowerShell, Defender, Sysmon, RDP and OpenSSH where available. Collection uses Windows PowerShell and keeps the original event XML in the imported JSON record.
+- **Copied log directory:** use `discover --log-dir DIR` or `collect --log-dir DIR` to search files in a supplied directory instead of reading live sources. File discovery skips symbolic links. The default Linux scan descends into common service log directories. A supplied directory is searched up to two levels deep.
+
+`--since` applies to the systemd journal and Windows Event Log. Discovered files are imported in full. Supply `--year 2026 --tz Europe/Amsterdam` when your legacy syslog files share one known year and timezone. Otherwise, yearless lines remain searchable with an unknown timestamp. Identical source files are deduplicated. A journal entry can appear both in the journal and in a text log, or in overlapping live collections.
 
 ## Development
 
